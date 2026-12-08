@@ -1,0 +1,9 @@
+# Local tool settings
+.claude/
+
+# Mirror run log
+_tools/mirror.log
+__pycache__/
+
+# Gemini's earlier hand-built version (kept locally as a backup only)
+_old-gemini/
