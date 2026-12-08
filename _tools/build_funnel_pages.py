@@ -106,6 +106,28 @@ def add_menu_item(path):
     return True
 
 
+# Links written as "/call", "/Call" or "/service" rely on WordPress redirects on the live site.
+# A static host has no such redirects, so point them straight at the page files.
+ROOT_LINKS = {"call": "call", "service": "services", "services": "services"}
+ROOT_LINK_RE = re.compile(r'href="/([A-Za-z-]+)/?"')
+
+
+def fix_root_links(path, prefix):
+    with open(path, encoding="utf-8") as f:
+        html = f.read()
+
+    def repl(m):
+        target = ROOT_LINKS.get(m.group(1).lower())
+        return f'href="{prefix}{target}/index.html"' if target else m.group(0)
+
+    new = ROOT_LINK_RE.sub(repl, html)
+    if new != html:
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(new)
+        return True
+    return False
+
+
 def mark_current(slug):
     """Highlight the page's own menu item, the way WordPress marks the current page."""
     path = os.path.join(ROOT, slug, "index.html")
@@ -136,3 +158,11 @@ if __name__ == "__main__":
     for slug, cfg in PAGES.items():
         build(slug, cfg, shell)
     mark_current(MENU_SLUG)
+
+    # 3. Root-relative links ("/call") -> relative file links, on every page.
+    for name in [""] + sorted(os.listdir(ROOT)):
+        page = os.path.join(ROOT, name, "index.html")
+        if name.startswith(("_", ".")) or not os.path.isfile(page):
+            continue
+        if fix_root_links(page, "../" if name else ""):
+            print("links:", name or "home")
