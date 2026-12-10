@@ -1,18 +1,8 @@
 /**
- * Every page of the site: its path, component, search/social metadata and structured data (JSON-LD).
+ * Every page of the site: its path, the original page it is built from, search/social metadata and structured data (JSON-LD).
  * The prerender script turns each entry into static HTML, a Markdown copy, a sitemap entry and an llms.txt line.
  */
-import { NAV, SITE, abs } from "./site.js";
-import Home, { HOME_FAQ } from "./pages/Home.jsx";
-import About from "./pages/About.jsx";
-import Services, { SERVICE_AREAS } from "./pages/Services.jsx";
-import Media, { PODCASTS } from "./pages/Media.jsx";
-import SebiDisclosures from "./pages/SebiDisclosures.jsx";
-import Contact from "./pages/Contact.jsx";
-import Call from "./pages/Call.jsx";
-import { GrievanceEscalation, NotFound, PrivacyPolicy, StatusReport, Testimonials } from "./pages/Legal.jsx";
-import FreeTraining from "./funnel/FreeTraining.jsx";
-import ThankYou from "./funnel/ThankYou.jsx";
+import { NAV, PODCASTS, SERVICE_AREAS, SITE, abs } from "./site.js";
 
 const ORG_ID = abs("/") + "#organization";
 const PERSON_ID = abs("/") + "#shankar-k";
@@ -110,12 +100,6 @@ const breadcrumbs = (route) => ({
   ],
 });
 
-const faqPage = (route, faq) => ({
-  "@type": "FAQPage",
-  "@id": abs(route.path) + "#faq",
-  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-});
-
 const innerPage = (type) => (route) => [
   webPage(route, type, { breadcrumb: { "@id": abs(route.path) + "#breadcrumb" } }),
   breadcrumbs(route),
@@ -125,7 +109,7 @@ export const ROUTES = [
   {
     path: "/",
     label: "Home",
-    component: Home,
+    legacy: "index",
     title: "Shankar K | SEBI Registered Investment Adviser in Thane, Financial Planning",
     description:
       "Shankar K is a SEBI Registered Investment Adviser (INA000017505) in Thane with 22+ years of experience, offering fee-only financial planning and investment advice for a flat annual fee.",
@@ -145,13 +129,14 @@ export const ROUTES = [
           url: abs(n.href),
         })),
       },
-      faqPage(route, HOME_FAQ),
     ],
   },
   {
     path: "/about",
     label: "About",
-    component: About,
+    legacy: "privacy-policy",
+    body: "about",
+    heading: "About Shankar K",
     title: "About Shankar K | SEBI Registered Investment Adviser",
     description:
       "About Shankar K: SEBI Registered Investment Adviser (INA000017505) in Thane, Maharashtra, with 22+ years in financial research at Edelweiss, Dun & Bradstreet and NatWest.",
@@ -164,7 +149,7 @@ export const ROUTES = [
   {
     path: "/services",
     label: "Services",
-    component: Services,
+    legacy: "services",
     title: "Financial Planning Services and Fees | Shankar K, SEBI RIA",
     description:
       "Financial planning and advisory by Shankar K, SEBI RIA: budgeting, debt, savings and investment, insurance, tax and retirement planning. Flat fee of Rs. 11,000 for the first year, then Rs. 5,000 a year.",
@@ -210,7 +195,7 @@ export const ROUTES = [
   {
     path: "/media",
     label: "Media",
-    component: Media,
+    legacy: "media",
     title: "Shankar K in the Media: News and Podcasts",
     description:
       "Shankar K in the media: articles published by Moneycontrol, ABP Live and Yahoo, and podcast episodes on investing and personal finance.",
@@ -233,7 +218,7 @@ export const ROUTES = [
   {
     path: "/sebi-disclosures",
     label: "SEBI Disclosures",
-    component: SebiDisclosures,
+    legacy: "sebi-disclosures",
     title: "SEBI Disclosures | Shankar K, RIA INA000017505",
     description:
       "Regulatory disclosures for Shankar K, SEBI Registered Investment Adviser INA000017505 (BSE enrolment 1933): SEBI investor charter, complaints status and grievance escalation.",
@@ -243,7 +228,8 @@ export const ROUTES = [
   {
     path: "/free-training",
     label: "Free Training",
-    component: FreeTraining,
+    legacy: "free-training",
+    island: "free-training",
     funnel: true,
     title: "Free Training: How to Build Lasting Wealth Without Guessing the Market | Shankar K",
     description:
@@ -254,7 +240,7 @@ export const ROUTES = [
   {
     path: "/contact",
     label: "Contact",
-    component: Contact,
+    legacy: "contact",
     title: "Contact Shankar K | SEBI Registered Investment Adviser, Thane",
     description: `Contact Shankar K, SEBI Registered Investment Adviser in Thane, Maharashtra: WhatsApp or call ${SITE.phone}, email ${SITE.email}, or request a consultation.`,
     priority: "0.8",
@@ -263,7 +249,7 @@ export const ROUTES = [
   {
     path: "/call",
     label: "Book a Call",
-    component: Call,
+    legacy: "call",
     title: "Book a Consultation Call | Shankar K",
     description:
       "Book a consultation call with Shankar K, SEBI Registered Investment Adviser. Pick a date and time online, or call or WhatsApp to arrange one.",
@@ -273,7 +259,8 @@ export const ROUTES = [
   {
     path: "/testimonials",
     label: "Testimonials",
-    component: Testimonials,
+    legacy: "testimonials",
+    noindex: true,
     title: "Client Testimonials | Shankar K",
     description: "Reviews from clients of Shankar K's financial planning and investment advisory service.",
     priority: "0.5",
@@ -282,7 +269,7 @@ export const ROUTES = [
   {
     path: "/status-report",
     label: "Status Report",
-    component: StatusReport,
+    legacy: "status-report",
     title: "Complaints Status Report | Shankar K, SEBI RIA",
     description: "Monthly complaints status report of Shankar K, SEBI Registered Investment Adviser INA000017505.",
     priority: "0.4",
@@ -291,7 +278,7 @@ export const ROUTES = [
   {
     path: "/grievance-escalation",
     label: "Grievance & Escalation",
-    component: GrievanceEscalation,
+    legacy: "grievance-escalation",
     title: "Grievance & Escalation | Shankar K, SEBI RIA",
     description:
       "How to raise a grievance with Shankar K, SEBI Registered Investment Adviser, and how to escalate it through SEBI SCORES and SMART ODR.",
@@ -301,7 +288,7 @@ export const ROUTES = [
   {
     path: "/privacy-policy",
     label: "Privacy Policy",
-    component: PrivacyPolicy,
+    legacy: "privacy-policy",
     title: "Privacy Policy | Shankar K",
     description: "Privacy policy of shankark.com: what data the site collects, how long it is kept and your rights over it.",
     priority: "0.3",
@@ -310,7 +297,8 @@ export const ROUTES = [
   {
     path: "/thank-you-call",
     label: "Call Booked",
-    component: ThankYou,
+    legacy: "thank-you-call",
+    island: "thank-you",
     funnel: true,
     noindex: true,
     title: "Your Call Is Confirmed | Shankar K",
@@ -322,7 +310,9 @@ export const ROUTES = [
 export const NOT_FOUND = {
   path: "/404",
   label: "Page not found",
-  component: NotFound,
+  legacy: "privacy-policy",
+  body: "not-found",
+  heading: "Page not found",
   noindex: true,
   notFound: true,
   title: "Page Not Found | Shankar K",

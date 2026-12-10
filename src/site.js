@@ -52,10 +52,9 @@ export const SITE = {
   ],
 };
 
-/** Main menu, in order. */
+/** Main menu, in order (as shown in the site header). */
 export const NAV = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
   { href: "/media", label: "Media" },
   { href: "/sebi-disclosures", label: "SEBI Disclosures" },
@@ -73,3 +72,21 @@ export const DISCLAIMER =
 
 export const formatInr = (n) => "Rs. " + n.toLocaleString("en-IN");
 export const abs = (path) => SITE_URL + (path === "/" ? "/" : path);
+
+/** What financial planning covers (Services page). */
+export const SERVICE_AREAS = [
+  { title: "Budgeting and Cash Flow Management", text: "We assist you in crafting and sticking to a budget, monitoring your spending, and overseeing your cash flow." },
+  { title: "Debt Management", text: "We offer practical advice on cutting down and handling debt, along with a roadmap to clear existing liabilities effectively." },
+  { title: "Savings and Investment Planning", text: "We help you pinpoint your financial objectives and suggest fitting savings and investment approaches to reach them." },
+  { title: "Risk Management and Insurance", text: "We evaluate possible risks and suggest the right insurance coverage to safeguard you and your assets." },
+  { title: "Tax Planning", text: "We offer tactics to lessen your tax burden, making the most of tax-smart investments and write-offs." },
+  { title: "Retirement Planning", text: "We guide you in preparing for a worry-free retirement, calculating future costs and crafting a savings strategy." },
+];
+
+/** Podcast episodes on the Media page (YouTube IDs). */
+export const PODCASTS = [
+  { id: "2jIeQTWwFvU", title: "Podcast episode 1 with Shankar K" },
+  { id: "hPnmkcJMDpE", title: "Podcast episode 2 with Shankar K" },
+  { id: "QwnUYoI-L5s", title: "Podcast episode 3 with Shankar K" },
+  { id: "YShRjxUHMhY", title: "Podcast episode 4 with Shankar K" },
+];

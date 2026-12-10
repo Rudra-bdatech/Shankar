@@ -1,17 +1,15 @@
-import { createRoot, hydrateRoot } from "react-dom/client";
-import "@fontsource/poppins/600.css";
-import "@fontsource/poppins/700.css";
-import "@fontsource/open-sans/400.css";
-import "@fontsource/open-sans/600.css";
-import "@fontsource/open-sans/700.css";
-import "./styles/site.css";
+/**
+ * Browser entry, loaded only on the training-funnel pages: hydrates each React island in the prerendered HTML.
+ * All other pages run the original theme scripts and need no React in the browser.
+ */
+import { hydrateRoot } from "react-dom/client";
 import "./styles/funnel.css";
-import App from "./App.jsx";
-import { matchRoute } from "./routes.jsx";
+import FreeTraining from "./funnel/FreeTraining.jsx";
+import ThankYou from "./funnel/ThankYou.jsx";
 
-const container = document.getElementById("root");
-const app = <App route={matchRoute(window.location.pathname)} />;
+const ISLANDS = { "free-training": FreeTraining, "thank-you": ThankYou };
 
-// Pages are prerendered to HTML at build time; in `vite dev` the root starts empty.
-if (container.hasChildNodes()) hydrateRoot(container, app);
-else createRoot(container).render(app);
+for (const el of document.querySelectorAll("[data-island]")) {
+  const Island = ISLANDS[el.dataset.island];
+  if (Island) hydrateRoot(el, <Island />);
+}

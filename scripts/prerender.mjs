@@ -1,6 +1,6 @@
 /**
  * Turns the client build (dist/) into a fully prerendered site, so every page's content is in the raw HTML:
- *   dist/<page>/index.html  - static HTML for every route, hydrated by React in the browser
+ *   dist/<page>/index.html  - static HTML for every route (original page markup; funnel islands hydrated by React)
  *   dist/404.html           - not-found page (served with status 404)
  *   dist/<page>.md          - Markdown copy of every page (also served for Accept: text/markdown)
  *   dist/sitemap.xml, dist/robots.txt, dist/llms.txt
@@ -16,13 +16,15 @@ const dist = path.join(root, "dist");
 const ssr = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.js")).href);
 const { render, ROUTES, NOT_FOUND, SITE, SITE_URL, abs, markdownPath } = ssr;
 
+// Script/style tags Vite emitted for the client entry: injected only on pages with React islands.
 const template = await fs.readFile(path.join(dist, "index.html"), "utf8");
+const viteAssets = (template.match(/<(?:script|link)\b[^>]*\/assets\/[^>]*>(?:<\/script>)?/g) || []).join("\n");
 const today = new Date().toISOString().slice(0, 10);
 
 // ------------------------------------------------------------------ Markdown
 
 const turndown = new TurndownService({ headingStyle: "atx", bulletListMarker: "-", codeBlockStyle: "fenced" });
-turndown.remove(["script", "style", "iframe", "svg", "button", "noscript"]);
+turndown.remove(["script", "style", "iframe", "svg", "button", "noscript", "form", "dialog"]);
 turndown.addRule("absoluteLinks", {
   filter: (node) => node.nodeName === "A" && node.getAttribute("href"),
   replacement: (content, node) => {
@@ -65,9 +67,8 @@ turndown.addRule("details", {
 
 /** Markdown for a page's main content, with a short front matter block. */
 function toMarkdown(route, html) {
-  const main = html.match(/<main id="main">([\s\S]*)<\/main>/)?.[1] || html;
   const body = turndown
-    .turndown(main)
+    .turndown(html)
     .replace(/\n{3,}/g, "\n\n")
     .trim();
   const meta = [
@@ -97,11 +98,8 @@ async function writeFile(rel, content) {
 }
 
 const pageHtml = (route) => {
-  const { html, head } = render(route);
-  return {
-    app: html,
-    doc: template.replace("<!--app-head-->", head).replace("<!--app-html-->", html),
-  };
+  const { doc, main } = render(route);
+  return { app: main, doc: doc.replace("<!--vite-assets-->", viteAssets) };
 };
 
 const markdown = {};

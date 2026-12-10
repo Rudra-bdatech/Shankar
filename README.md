@@ -8,9 +8,10 @@ prerendered to plain HTML at build time and then hydrated by React, so the full 
 | Path | What it is |
 | --- | --- |
 | `src/site.js` | **Facts about the practice** (SEBI numbers, phone, email, address, fees, menu). Change them here and every page, the structured data, `llms.txt` and the sitemap follow. |
-| `src/pages/` | Home, About, Services, Media, SEBI Disclosures, Contact, Book a Call, Testimonials, Status Report, Grievance & Escalation, Privacy Policy, 404. |
+| `src/legacy/` | The original shankark.com pages (`*.html`, edit page content here) and the code that renders them through React. Theme files are in `public/wp-content` and `public/wp-includes`. |
+| `src/pages/About.jsx` | Content of the new `/about` page and the 404 page, shown in the site's standard page template. |
 | `src/funnel/` | The training funnel: `/free-training` (locked video, unlocks booking after `UNLOCK_SECONDS` of watching) and `/thank-you-call`. **Settings in `src/funnel/config.js`.** |
-| `src/routes.jsx` | Every page's URL, title, description and JSON-LD structured data. |
+| `src/routes.jsx` | Every page's URL, the original page it comes from, title, description and JSON-LD structured data. |
 | `src/styles/` | `site.css` (site) and `funnel.css` (funnel). |
 | `public/` | Images, favicons and the SEBI investor charter PDF. |
 | `scripts/prerender.mjs` | Build step: writes the HTML for every page, a Markdown copy of each page, `sitemap.xml`, `robots.txt` and `llms.txt`. |
@@ -24,7 +25,9 @@ prerendered to plain HTML at build time and then hydrated by React, so the full 
 - Any page as Markdown: add `.md` (`/services.md`; the home page is `/index.md`) or send `Accept: text/markdown`.
 - Unknown paths return HTTP 404, as HTML or as Markdown depending on the `Accept` header.
 - JSON-LD on every page: Organization/FinancialService (contact details, address), Person (Shankar K), WebSite,
-  plus page-specific Service with prices, FAQPage, ItemList and breadcrumbs.
+  plus page-specific Service with prices, ItemList and breadcrumbs.
+- Pages whose content is only an embed (booking calendar, complaint report, escalation matrix) carry a short
+  description in the theme's `screen-reader-text` class: read by agents and screen readers, invisible on screen.
 
 ## Site address
 
