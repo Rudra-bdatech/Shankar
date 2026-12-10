@@ -1,0 +1,25 @@
+{
+  "name": "shankark-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "preview": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "@fontsource/open-sans": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
+    "@vercel/functions": "^3.12.2",
+    "@vimeo/player": "^2.30.4",
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "turndown": "^7.2.5",
+    "vite": "^8.4.2"
+  }
+}

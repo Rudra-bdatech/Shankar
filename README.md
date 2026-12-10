@@ -1,39 +1,54 @@
 # Shankar K website
 
-Static copy of [shankark.com](https://shankark.com), plus a two-page training funnel.
+React + Vite rewrite of [shankark.com](https://shankark.com), built for people and for AI agents. Every page is
+prerendered to plain HTML at build time and then hydrated by React, so the full text is readable without JavaScript.
 
 ## What's here
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `services/`, `media/`, `sebi-disclosures/`, `contact/`, `call/`, `privacy-policy/`, `testimonials/`, `status-report/`, `grievance-escalation/` | Exact copies of the live pages (WordPress + Astra + Elementor), with every stylesheet, script, font and image saved locally in `wp-content/` and `wp-includes/`. |
-| `free-training/` | Locked training video: no skipping ahead, speed menu, resume, and "Book my call" unlocks after `UNLOCK_SECONDS` of watching. |
-| `thank-you-call/` | Booking confirmation: save contact (vCard), confirm on WhatsApp, reschedule, testimonials, FAQ, booking tracking. |
-| `assets/funnel/` | The funnel's code and styles. **All settings are in `assets/funnel/config.js`.** |
-| `_tools/` | Scripts to refresh the copy and rebuild the funnel pages. |
+| `src/site.js` | **Facts about the practice** (SEBI numbers, phone, email, address, fees, menu). Change them here and every page, the structured data, `llms.txt` and the sitemap follow. |
+| `src/pages/` | Home, About, Services, Media, SEBI Disclosures, Contact, Book a Call, Testimonials, Status Report, Grievance & Escalation, Privacy Policy, 404. |
+| `src/funnel/` | The training funnel: `/free-training` (locked video, unlocks booking after `UNLOCK_SECONDS` of watching) and `/thank-you-call`. **Settings in `src/funnel/config.js`.** |
+| `src/routes.jsx` | Every page's URL, title, description and JSON-LD structured data. |
+| `src/styles/` | `site.css` (site) and `funnel.css` (funnel). |
+| `public/` | Images, favicons and the SEBI investor charter PDF. |
+| `scripts/prerender.mjs` | Build step: writes the HTML for every page, a Markdown copy of each page, `sitemap.xml`, `robots.txt` and `llms.txt`. |
+| `middleware.js` | Vercel middleware: requests with `Accept: text/markdown` get the page's Markdown (and a Markdown 404 for missing pages). |
+| `vercel.json` | Build settings, clean URLs, headers, redirects from old WordPress paths. |
 
-The funnel works the same way as the BDA training funnel, in Shankar's brand and inside the real site header and footer. "Free Training" is added to the site menu.
+## For AI agents
 
-## Before going live
+- Raw HTML of every page contains its full content, one H1 and ordered headings.
+- `https://<site>/llms.txt` lists every page with a summary; `/sitemap.xml` lists every indexable URL.
+- Any page as Markdown: add `.md` (`/services.md`; the home page is `/index.md`) or send `Accept: text/markdown`.
+- Unknown paths return HTTP 404, as HTML or as Markdown depending on the `Accept` header.
+- JSON-LD on every page: Organization/FinancialService (contact details, address), Person (Shankar K), WebSite,
+  plus page-specific Service with prices, FAQPage, ItemList and breadcrumbs.
 
-In `assets/funnel/config.js`:
+## Site address
+
+Canonical URLs, the sitemap and `llms.txt` use the Vercel project's production domain automatically
+(`shankar-tau.vercel.app` today, `shankark.com` as soon as that domain is added to the Vercel project).
+To force one, set the `SITE_URL` environment variable, for example `SITE_URL=https://shankark.com`.
+
+## Before sending traffic to the funnel
+
+In `src/funnel/config.js`:
 
 - `VIMEO_VIDEO_ID`: still a **test video** (Sintel). Replace with Shankar's training on Vimeo (a paid Vimeo plan hides Vimeo's own controls).
-- `BOOKING_URL`: currently goes straight to the thank-you page. Point it at the booking calendar, and set the calendar to redirect to `/thank-you-call/` after booking.
+- `BOOKING_URL`: currently goes straight to the thank-you page. Point it at the booking calendar, and set the calendar to redirect to `/thank-you-call` after booking.
 - `TRAINING_HEADLINE` / `TRAINING_SUBHEADLINE`, `FAQ`: review the copy.
 - `META_PIXEL_ID`, `GOOGLE_TAG_ID`: add when available.
 
 ## Run locally
 
 ```sh
-python -m http.server 8765
+npm install
+npm run dev        # development server with hot reload
+npm run build      # production build into dist/
+npm run preview    # serve dist/ like Vercel does, on http://localhost:4173
 ```
 
-Then open <http://localhost:8765/>.
-
-## Refresh from the live site
-
-```sh
-python -I _tools/mirror.py .            # re-download pages and assets
-python -I _tools/build_funnel_pages.py  # rebuild funnel pages + menu item
-```
+`npm run build` also regenerates `src/generated/agent-pages.js` (the Markdown served by the middleware); commit it
+with your changes.
